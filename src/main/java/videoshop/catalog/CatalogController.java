@@ -24,6 +24,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 
 import org.hibernate.validator.constraints.Range;
+import org.salespointframework.catalog.ProductIdentifier;
 import org.salespointframework.inventory.InventoryItem;
 import org.salespointframework.inventory.UniqueInventory;
 import org.salespointframework.inventory.UniqueInventoryItem;
@@ -92,6 +93,20 @@ class CatalogController {
 		model.addAttribute("isBOSS", isBoss);
 
 		return "detail";
+	}
+
+	@GetMapping("/edit/{id}")
+	public String editDisc(@PathVariable ProductIdentifier id, Model model, @LoggedIn UserAccount userAccount) {
+		if (userAccount == null || !userAccount.hasRole(Role.of("BOSS"))) {
+			return "redirect:/catalog";
+		}
+
+		Disc disc = catalog.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid dic ID: " + id));
+		Quantity quantity = inventory.findByProductIdentifier(disc.getId()).map(InventoryItem::getQuantity).orElse(Quantity.of(0));
+		model.addAttribute("disc", disc);
+		model.addAttribute("quantity", quantity);
+
+		return "catalog/edit";
 	}
 
 	@PostMapping("/disc/{disc}/comments")
