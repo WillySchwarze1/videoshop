@@ -18,6 +18,7 @@ package videoshop.catalog;
 import videoshop.catalog.Disc.DiscType;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
@@ -28,6 +29,9 @@ import org.salespointframework.inventory.UniqueInventory;
 import org.salespointframework.inventory.UniqueInventoryItem;
 import org.salespointframework.quantity.Quantity;
 import org.salespointframework.time.BusinessTime;
+import org.salespointframework.useraccount.Role;
+import org.salespointframework.useraccount.UserAccount;
+import org.salespointframework.useraccount.web.LoggedIn;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
@@ -74,7 +78,7 @@ class CatalogController {
 	// Befindet sich die angesurfte Url in der Form /foo/5 statt /foo?bar=5 so muss man @PathVariable benutzen
 	// Lektüre: http://spring.io/blog/2009/03/08/rest-in-spring-3-mvc/
 	@GetMapping("/disc/{disc}")
-	String detail(@PathVariable Disc disc, Model model, CommentAndRating form) {
+	String detail(@PathVariable Disc disc, Model model, CommentAndRating form, @LoggedIn Optional<UserAccount> userAccount) {
 
 		var quantity = inventory.findByProductIdentifier(disc.getId()) //
 				.map(InventoryItem::getQuantity) //
@@ -83,6 +87,9 @@ class CatalogController {
 		model.addAttribute("disc", disc);
 		model.addAttribute("quantity", quantity);
 		model.addAttribute("orderable", quantity.isGreaterThan(NONE));
+
+		boolean isBoss = userAccount.isPresent() && userAccount.get().hasRole(Role.of("BOSS"));
+		model.addAttribute("isBOSS", isBoss);
 
 		return "detail";
 	}

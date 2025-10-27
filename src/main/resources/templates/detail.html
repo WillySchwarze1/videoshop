@@ -15,7 +15,18 @@
                              src="../static/resources/img/cover/lac.jpg"/>
                     </div>
                     <div class="content">
-                        <a class="header" th:text="${disc.name}">Last Action Hero</a>
+                        <div class="header container" style="display: flex; align-items: center; justify-content: space-between;">
+                            <a class="header" th:text="${disc.name}">Last Action Hero</a>
+                            <div th:if = "${isBOSS}">
+                                <a class = "ui icon button" th:href="@{'/catalog/edit/' + ${disc.id}}" title="Bearbeiten">
+                                    <i class="edit icon"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <!-- <a class="header" th:text="${disc.name}">Last Action Hero</a>
+                            <div th:if = "${isBOSS}">
+                                <a class = "ui button primary" th:href="@{'/catalog/edit/' + ${disc.id}}">Editieren</a>
+                            </div>-->
                         <div class="meta">
                             <span th:text="${disc.genre}">Action</span>
                             <span th:text="${{disc.price}}">9.99 €</span>
