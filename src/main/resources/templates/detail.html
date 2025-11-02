@@ -17,8 +17,9 @@
                     <div class="content">
                         <div class="header container" style="display: flex; align-items: center; justify-content: space-between;">
                             <a class="header" th:text="${disc.name}">Last Action Hero</a>
+                            <!--Button edit hinzugefügt-->
                             <div th:if = "${isBOSS}">
-                                <a class = "ui icon button" th:href="@{'/catalog/edit/' + ${disc.id}}" title="Bearbeiten">
+                                <a class = "ui icon button" th:href="@{'/edit/' + ${disc.id}}" title="Bearbeiten">
                                     <i class="edit icon"></i>
                                 </a>
                             </div>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--edit datei um Catalogeinträge zu bearbeiten-->
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html(title=${disc.name})}">
+    <head>
+        <title>Edit</title>
+    </head>
+    <body>
+        <section layout:fragment="content">
+            <div class="ui items">
+                <div class="item">
+                    <div class="image">
+                        <img th:src="@{/resources/img/cover/{name}.jpg(name=${disc.image})}"
+                             src="../static/resources/img/cover/lac.jpg"/>
+                    </div>
+                    <div class="content">
+                        <div class="header container" >
+                            <h2>DVD bearbeiten</h2>
+                        </div>
+                        <form class="ui form" th:object="${disc}" th:action="@{'/edit/' + ${disc.id}}" method="post">
+                            <div class="field">
+                                <label>Name</label>
+                                <input type="text" th:field="*{name}"/>
+                            </div>
+                            <div class="field">
+                                <label>Genre</label>
+                                <input type="text" th:field="*{genre}"/>
+                            </div>
+                            <div class="field">
+                                <label>Preis</label>
+                                <input id="price" type="text" name="price" th:value="${disc.price.number}"/>
+                            </div>
+                            <div class="field">
+                                <label>Vorrat</label>
+                                <input type="number" min="0" th:value="${quantity.amount}" name="quantity"/>
+                            </div>
+                            <button type="submit" class="ui primary button">
+                                <i class="save icon"></i> Speichern
+                            </button>
+                            <a th:href="@{'/catalog/' + ${disc.id}}" class="ui button">Abbrechen</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui comments">
+                <h3 class="ui dividing header" th:text="#{detail.comment.comments}">Kommentare</h3>
+
+                <div class="comment" th:each="comment : ${disc.comments}">
+                    <div class="content">
+                        <div class="metadata">
+                            <div class="rating">
+                                <i class="star icon"></i>
+                                <span th:text="${comment.rating}">5</span>
+                            </div>
+                        </div>
+                        <div class="text" th:text="${comment.text}">Guter Film vong Inhalt her</div>
+                    </div>
+                </div>
+                <!-- Erstmal nicht benötigt
+                <form class="ui reply form" role="form" th:object="${commentAndRating}" th:action="@{/disc/{id}/comments(id=${disc.id})}" method="post">
+                    <p class="ui negative message" th:if="${#fields.hasErrors('*')}">
+                        Einige Angaben sind nicht korrekt.
+                    </p>
+                    <div class="field" th:classappend="${#fields.hasErrors('comment')} ? 'error' : ''">
+                        <label th:text="#{detail.comment.addComment}" for="comment">Kommentieren</label>
+                        <textarea id="comment" name="comment" th:field="*{comment}" cols="40" rows="5" required="required"></textarea><br/>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('rating')} ? 'error' : ''">
+                        <label th:text="#{detail.comment.rating}" for="rating">Bewertung</label>
+                        <input id="rating" name="rating" type="number" th:field="*{rating}" value="5" required="required" min="1" max="5" />
+                    </div>
+                    <button type="submit" class="ui labeled icon button">
+                        <i class="icon edit"></i><span th:text="#{detail.comment.addComment}"> Kommentieren</span>
+                    </button>
+                </form>
+                -->
+            </div>
+        </section>
+    </body>
+</html>

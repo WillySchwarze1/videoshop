@@ -37,8 +37,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 class CatalogController {
@@ -95,19 +97,69 @@ class CatalogController {
 		return "detail";
 	}
 
+
+	//GetMaping um Editform zu füllen
 	@GetMapping("/edit/{id}")
 	public String editDisc(@PathVariable ProductIdentifier id, Model model, @LoggedIn UserAccount userAccount) {
 		if (userAccount == null || !userAccount.hasRole(Role.of("BOSS"))) {
 			return "redirect:/catalog";
 		}
 
+
 		Disc disc = catalog.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid dic ID: " + id));
 		Quantity quantity = inventory.findByProductIdentifier(disc.getId()).map(InventoryItem::getQuantity).orElse(Quantity.of(0));
 		model.addAttribute("disc", disc);
 		model.addAttribute("quantity", quantity);
 
-		return "catalog/edit";
+		return "edit";
 	}
+	//PostMapping um neue Werte zu speichern
+	@PostMapping("/edit/{id}")
+	public String updateDisc(@PathVariable ProductIdentifier id,
+							 @RequestParam("name") String name,
+							 @RequestParam("genre") String genre,	
+							 @RequestParam("price") String priceString,
+							 @RequestParam("quantity") int newQuantity,
+							 @LoggedIn UserAccount userAccount) {
+
+		if (userAccount == null || !userAccount.hasRole(Role.of("BOSS"))) {
+			return "redirect:/catalog";
+		}
+
+		Disc disc = catalog.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid disc ID: " + id));
+
+		disc.setName(name);
+		disc.setGenre(genre);
+		disc.setPrice(org.javamoney.moneta.Money.of(new java.math.BigDecimal(priceString), "EUR"));
+
+		catalog.save(disc);
+
+		inventory.findByProductIdentifier(disc.getId()).ifPresent(item -> {
+			Quantity cur = item.getQuantity();
+			Quantity des = Quantity.of(newQuantity);
+
+			if (des.isGreaterThan(cur)) {
+				Quantity diff = des.subtract(cur);
+				item.increaseQuantity(diff);
+			} else if (des.isLessThan(cur)) {
+				Quantity diff = cur.subtract(des);
+				item.decreaseQuantity(diff);
+			}
+			
+			inventory.save(item);
+		});
+
+		return "redirect:/disc/" + id.getIdentifier();
+	}
+
+
+
+
+
+
+
+
+
 
 	@PostMapping("/disc/{disc}/comments")
 	public String comment(@PathVariable Disc disc, @Valid CommentAndRating form, Errors errors) {
